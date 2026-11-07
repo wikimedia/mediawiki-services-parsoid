@@ -54,7 +54,8 @@ class XHtmlSerializer {
 	 * Serialize an HTML DOM3 node to XHTML. The XHTML and associated information will be fed
 	 * step-by-step to the callback given in $accum.
 	 * @param Node $node
-	 * @param array $options See {@link XHtmlSerializer::serialize()}
+	 * @param array $options See {@link XHtmlSerializer::serialize()}, plus:
+	 *   - rawText (bool): set when $node is a child of a raw text element
 	 * @param callable $accum function( $bit, $node, $flag )
 	 *   - $bit: (string) piece of HTML code
 	 *   - $node: (Node) ??
@@ -105,38 +106,26 @@ class XHtmlSerializer {
 							$node );
 					}
 				}
+				// Only the direct children of a raw text element are raw
+				$options['rawText'] = DOMUtils::isRawTextElement( $node );
 				if ( $child || (
 					!isset( Consts::$HTML['VoidTags'][$nodeName] ) &&
 					!isset( self::ALSO_SERIALIZE_AS_VOID[$nodeName] )
 				) ) {
 					$accum( '>', $node, 'start' );
-					// if is cdata child node
-					if ( DOMUtils::isRawTextElement( $node ) ) {
-						// TODO: perform context-sensitive escaping?
-						// Currently this content is not normally part of our DOM, so
-						// no problem. If it was, we'd probably have to do some
-						// tag-specific escaping. Examples:
-						// * < to \u003c in <script>
-						// * < to \3c in <style>
-						// ...
-						if ( $child ) {
-							$accum( $child->nodeValue, $node );
-						}
-					} else {
-						if ( $child && isset( self::NEWLINE_STRIPPING_ELEMENTS[$localName] )
-							&& $child->nodeType === XML_TEXT_NODE && str_starts_with( $child->nodeValue, "\n" )
-						) {
-							/* If current node is a pre, textarea, or listing element,
-							 * and the first child node of the element, if any, is a
-							 * Text node whose character data has as its first
-							 * character a U+000A LINE FEED (LF) character, then
-							 * append a U+000A LINE FEED (LF) character. */
-							$accum( "\n", $node );
-						}
-						while ( $child ) {
-							self::serializeToString( $child, $options, $accum );
-							$child = $child->nextSibling;
-						}
+					if ( $child && isset( self::NEWLINE_STRIPPING_ELEMENTS[$localName] )
+						&& $child->nodeType === XML_TEXT_NODE && str_starts_with( $child->nodeValue, "\n" )
+					) {
+						/* If current node is a pre, textarea, or listing element,
+						 * and the first child node of the element, if any, is a
+						 * Text node whose character data has as its first
+						 * character a U+000A LINE FEED (LF) character, then
+						 * append a U+000A LINE FEED (LF) character. */
+						$accum( "\n", $node );
+					}
+					while ( $child ) {
+						self::serializeToString( $child, $options, $accum );
+						$child = $child->nextSibling;
 					}
 					$accum( '</' . $localName . '>', $node, 'end' );
 				} else {
@@ -157,7 +146,18 @@ class XHtmlSerializer {
 
 			case XML_TEXT_NODE:
 				'@phan-var Text $node'; // @var Text $node
-				$accum( strtr( $node->nodeValue, self::ENTITY_ENCODINGS_XML ), $node );
+				if ( $options['rawText'] ?? false ) {
+					// TODO: perform context-sensitive escaping?
+					// Currently this content is not normally part of our DOM, so
+					// no problem. If it was, we'd probably have to do some
+					// tag-specific escaping. Examples:
+					// * < to \u003c in <script>
+					// * < to \3c in <style>
+					// ...
+					$accum( $node->nodeValue, $node );
+				} else {
+					$accum( strtr( $node->nodeValue, self::ENTITY_ENCODINGS_XML ), $node );
+				}
 				return;
 
 			case XML_COMMENT_NODE:
@@ -290,6 +290,7 @@ class XHtmlSerializer {
 			};
 
 		if ( $options['innerXML'] ) {
+			$options['rawText'] = DOMUtils::isRawTextElement( $node );
 			for ( $child = $node->firstChild; $child; $child = $child->nextSibling ) {
 				self::serializeToString( $child, $options, $accum );
 			}

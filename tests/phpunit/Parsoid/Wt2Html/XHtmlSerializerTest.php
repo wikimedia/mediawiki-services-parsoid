@@ -238,6 +238,29 @@ class XHtmlSerializerTest extends \PHPUnit\Framework\TestCase {
 	}
 
 	/**
+	 * All children of a raw text element are serialized, not just the
+	 * first; text is written literally and other nodes as usual.
+	 * @covers ::serialize
+	 */
+	public function testSerialize_rawContentChildren() {
+		$doc = self::parse( '<body><style>a</style></body>' );
+		$style = DOMCompat::getBody( $doc )->firstChild;
+		$style->appendChild( $doc->createTextNode( '<b>&amp;' ) );
+		$style->appendChild( $doc->createComment( 'c' ) );
+		// Only direct children of the raw text element are raw
+		$i = $doc->createElement( 'i' );
+		$i->appendChild( $doc->createTextNode( '<&>' ) );
+		$style->appendChild( $i );
+		$style->appendChild( $doc->createTextNode( 'z' ) );
+
+		$ret = XHtmlSerializer::serialize( $style );
+		$this->assertSame( '<style>a<b>&amp;<!--c--><i>&lt;&amp;></i>z</style>', $ret['html'] );
+
+		$ret = XHtmlSerializer::serialize( $style, [ 'innerXML' => true ] );
+		$this->assertSame( 'a<b>&amp;<!--c--><i>&lt;&amp;></i>z', $ret['html'] );
+	}
+
+	/**
 	 * @covers ::serialize
 	 */
 	public function testSerialize_newlineStrippingElements() {
