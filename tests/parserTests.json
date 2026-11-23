@@ -139,11 +139,11 @@
 	},
 	"TMH": {
 		"project": "mediawiki/extensions/TimedMediaHandler",
-		"latestCommit": "c1748ce4e43fcc427dc749d27e5c095054fa548e",
+		"latestCommit": "c58c787d1ca19fee6c48085de0f2219ac29152fa",
 		"targets": {
 			"timedMediaHandlerParserTests.txt": {
 				"path": "tests/parser/parserTests.txt",
-				"expectedSHA1": "605b5cbaacc647d8ccc250e0f5bdf86bade67c29"
+				"expectedSHA1": "ed6cebe76f45906a4393be2eac1d4235fd16461d"
 			}
 		}
 	}
