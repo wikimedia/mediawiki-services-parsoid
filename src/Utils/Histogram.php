@@ -29,20 +29,12 @@ class Histogram {
 				"mean" => 50000,
 				"skip" => 4
 			],
-			'wt2html_msPerKB' => [
-				"mean" => 7.4,
-				"skip" => 4
-			],
 			'html2wt_size_input_bytes' => [
 				"mean" => 17000,
 				"skip" => 4
 			],
 			'html2wt_size_output_bytes' => [
 				"mean" => 3500,
-				"skip" => 4
-			],
-			'html2wt_msPerKB' => [
-				"mean" => 0.8,
 				"skip" => 4
 			]
 		];

@@ -329,39 +329,16 @@ class Parsoid {
 
 		// TODO: Remove fake timing after migration to histogram is complete
 		// @phan-suppress-next-line PhanDeprecatedFunction
-		$inSize = $pageConfig->getPageMainContent();
-		$timing = Timing::fakeTiming( $this->siteConfig, strlen( $inSize ), false );
+		$inSize = strlen( $pageConfig->getPageMainContent() );
+		$timing = Timing::fakeTiming( $this->siteConfig, $inSize, false );
 		$timing->end( "legacy_wt2html_size_input_bytes", [ "type" => $mstr ] );
-		$this->histogram->observe(
-			"wt2html_size_input_bytes",
-			strlen( $inSize ),
-			[ "type" => $mstr ]
-		);
+		$this->histogram->observe( "wt2html_size_input_bytes", $inSize, [ "type" => $mstr ] );
 
 		$outSize = strlen( $out['html'] );
 		// TODO: Remove fake timing after migration to histogram is complete
 		$timing = Timing::fakeTiming( $this->siteConfig, $outSize, false );
 		$timing->end( "legacy_wt2html_size_output_bytes", [ "type" => $mstr ] );
 		$this->histogram->observe( "wt2html_size_output_bytes", $outSize, [ "type" => $mstr ] );
-
-		if ( $parseTimeMs > 10 && $outSize > 100 ) {
-			// * Don't bother with this metric for really small parse times
-			//   p99 for initialization time is ~7ms according to grafana.
-			//   So, 10ms ensures that startup overheads don't skew the metrics
-			// * For body_only=false requests, <head> section isn't generated
-			//   and if the output is small, per-request overheads can skew
-			//   the timePerKB metrics.
-			//
-			// NOTE: This is slightly misleading since there are fixed costs
-			// for generating output like the <head> section and should be factored in,
-			// but this is good enough for now as a useful first degree of approxmation.
-
-			// TODO: Remove fake timing after migration to histogram is complete
-			$msPerKB = $parseTimeMs * 1024 / $outSize;
-			$timing = Timing::fakeTiming( $this->siteConfig, $msPerKB );
-			$timing->end( 'legacy_wt2html_msPerKB', [] );
-			$this->histogram->observe( 'wt2html_msPerKB', $msPerKB );
-		}
 
 		// Expensive analyses: sampleStats is randomly sampled will not be
 		// true "often"
@@ -504,16 +481,6 @@ class Parsoid {
 		// TODO: Remove fake timing after migration to histogram is complete
 		$timing->end( 'legacy_html2wt_size_output_bytes', [] );
 		$this->histogram->observe( 'html2wt_size_output_bytes', strlen( $wikitext ) );
-
-		if ( $htmlSize ) {  // Avoid division by zero
-			// NOTE: the name legacy_html2wt_msPerKB is misleading,
-			//       since $htmlSize measures characters, not bytes.
-			$msPerKB = $serialTime * 1024 / $htmlSize;
-			// TODO: Remove fake timing after migration to histogram is complete
-			$timing = Timing::fakeTiming( $this->siteConfig, $msPerKB );
-			$timing->end( 'legacy_html2wt_msPerKB', [] );
-			$this->histogram->observe( 'html2wt_msPerKB', $msPerKB );
-		}
 	}
 
 	/**
