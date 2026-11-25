@@ -314,8 +314,8 @@ class Parsoid {
 
 		$timing = Timing::fakeTiming( $this->siteConfig, $parseTimeMs );
 		$timing->end( 'wt2html_parse_seconds', [ 'type' => $mstr ] );
-		$version = 'default';
 
+		$version = 'default';
 		if ( Semver::satisfies(
 			$env->getOutputContentVersion(), '!=' . self::defaultHTMLVersion()
 		) ) {
@@ -327,17 +327,11 @@ class Parsoid {
 			'version' => $version
 		] );
 
-		// TODO: Remove fake timing after migration to histogram is complete
 		// @phan-suppress-next-line PhanDeprecatedFunction
 		$inSize = strlen( $pageConfig->getPageMainContent() );
-		$timing = Timing::fakeTiming( $this->siteConfig, $inSize, false );
-		$timing->end( "legacy_wt2html_size_input_bytes", [ "type" => $mstr ] );
 		$this->histogram->observe( "wt2html_size_input_bytes", $inSize, [ "type" => $mstr ] );
 
 		$outSize = strlen( $out['html'] );
-		// TODO: Remove fake timing after migration to histogram is complete
-		$timing = Timing::fakeTiming( $this->siteConfig, $outSize, false );
-		$timing->end( "legacy_wt2html_size_output_bytes", [ "type" => $mstr ] );
 		$this->histogram->observe( "wt2html_size_output_bytes", $outSize, [ "type" => $mstr ] );
 
 		// Expensive analyses: sampleStats is randomly sampled will not be
@@ -461,11 +455,9 @@ class Parsoid {
 		array $options, float $serialTime, string $wikitext
 	): void {
 		$siteConfig = $this->siteConfig;
-		$htmlSize = $options['htmlSize'] ?? 0;
-		$timing = Timing::fakeTiming( $this->siteConfig, $htmlSize, false );
-		// TODO: Remove fake timing after migration to histogram is complete
-		$timing->end( 'legacy_html2wt_size_input_bytes' );
-		$this->histogram->observe( 'html2wt_size_input_bytes', $htmlSize );
+
+		$timing = Timing::fakeTiming( $this->siteConfig, $serialTime );
+		$timing->end( 'html2wt_total_seconds', [] );
 
 		if ( isset( $options['inputContentVersion'] ) ) {
 			$this->siteConfig->incrementCounter(
@@ -474,12 +466,10 @@ class Parsoid {
 			);
 		}
 
-		$timing = Timing::fakeTiming( $this->siteConfig, $serialTime );
-		$timing->end( 'html2wt_total_seconds', [] );
+		if ( isset( $options['htmlSize'] ) ) {
+			$this->histogram->observe( 'html2wt_size_input_bytes', $options['htmlSize'] );
+		}
 
-		$timing = Timing::fakeTiming( $this->siteConfig, strlen( $wikitext ), false );
-		// TODO: Remove fake timing after migration to histogram is complete
-		$timing->end( 'legacy_html2wt_size_output_bytes', [] );
 		$this->histogram->observe( 'html2wt_size_output_bytes', strlen( $wikitext ) );
 	}
 
