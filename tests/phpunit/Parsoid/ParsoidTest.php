@@ -374,8 +374,8 @@ class ParsoidTest extends \PHPUnit\Framework\TestCase {
 		$metrics = $siteConfig->getMockMetrics();
 		$this->assertInstanceOf( MockMetrics::class, $metrics );
 		$log = $metrics->log;
-		$this->assertCount( 4, array_filter( $log, static fn ( $elem ) => $elem[0] === 'timing' ) );
-		$this->assertCount( 2, array_filter( $log, static fn ( $elem ) => $elem[0] === 'histogram' ) );
+		$this->assertCount( 3, array_filter( $log, static fn ( $elem ) => $elem[0] === 'timing' ) );
+		$this->assertCount( 3, array_filter( $log, static fn ( $elem ) => $elem[0] === 'histogram' ) );
 		$this->assertSame( [
 				'html2wt_setup_seconds',
 				'html2wt_preprocess_seconds',

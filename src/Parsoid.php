@@ -312,8 +312,7 @@ class Parsoid {
 			$mstr = 'wt';
 		}
 
-		$timing = Timing::fakeTiming( $this->siteConfig, $parseTimeMs );
-		$timing->end( 'wt2html_parse_seconds', [ 'type' => $mstr ] );
+		$this->histogram->observe( "wt2html_parse_seconds", $parseTimeMs, [ "type" => $mstr ] );
 
 		$version = 'default';
 		if ( Semver::satisfies(
@@ -454,10 +453,7 @@ class Parsoid {
 	private function recordSerializationMetrics(
 		array $options, float $serialTime, string $wikitext
 	): void {
-		$siteConfig = $this->siteConfig;
-
-		$timing = Timing::fakeTiming( $this->siteConfig, $serialTime );
-		$timing->end( 'html2wt_total_seconds', [] );
+		$this->histogram->observe( 'html2wt_total_seconds', $serialTime );
 
 		if ( isset( $options['inputContentVersion'] ) ) {
 			$this->siteConfig->incrementCounter(

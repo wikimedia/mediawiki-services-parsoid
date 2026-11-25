@@ -21,6 +21,11 @@ class Histogram {
 	public function __construct( SiteConfig $siteConfig ) {
 		$this->siteConfig = $siteConfig;
 		$this->parseSizeMetricsMeanSkip = [
+			// FIXME: Should we rename this to "wt2html_total_seconds"
+			'wt2html_parse_seconds' => [
+				"mean" => 625, // ms
+				"skip" => 4
+			],
 			'wt2html_size_input_bytes' => [
 				"mean" => 5000,
 				"skip" => 4
@@ -29,6 +34,11 @@ class Histogram {
 				"mean" => 50000,
 				"skip" => 4
 			],
+			'html2wt_total_seconds' => [
+				"mean" => 15, // ms
+				"skip" => 4
+			],
+			// FIXME: this is actually chars, not bytes!
 			'html2wt_size_input_bytes' => [
 				"mean" => 17000,
 				"skip" => 4
