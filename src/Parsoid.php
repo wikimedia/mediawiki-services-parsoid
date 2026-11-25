@@ -443,17 +443,18 @@ class Parsoid {
 
 		$serialTiming = Timing::start();
 		$wikitext = $handler->fromDOM( $extApi, $selserData );
-		$serialTime = $serialTiming->end();
+		$serialTimeMs = $serialTiming->end();
 
-		$this->recordSerializationMetrics( $options, $serialTime, $wikitext );
+		$labels = [ 'wts' => $selserData === null ? 'noselser' : 'selser' ];
+		$this->recordSerializationMetrics( $options, $serialTimeMs, $wikitext, $labels );
 
 		return $wikitext;
 	}
 
 	private function recordSerializationMetrics(
-		array $options, float $serialTime, string $wikitext
+		array $options, float $serialTimeMs, string $wikitext, array $labels
 	): void {
-		$this->histogram->observe( 'html2wt_total_seconds', $serialTime );
+		$this->histogram->observe( 'html2wt_total_seconds', $serialTimeMs, $labels );
 
 		if ( isset( $options['inputContentVersion'] ) ) {
 			$this->siteConfig->incrementCounter(
@@ -463,10 +464,10 @@ class Parsoid {
 		}
 
 		if ( isset( $options['htmlSize'] ) ) {
-			$this->histogram->observe( 'html2wt_size_input_bytes', $options['htmlSize'] );
+			$this->histogram->observe( 'html2wt_size_input_bytes', $options['htmlSize'], $labels );
 		}
 
-		$this->histogram->observe( 'html2wt_size_output_bytes', strlen( $wikitext ) );
+		$this->histogram->observe( 'html2wt_size_output_bytes', strlen( $wikitext ), $labels );
 	}
 
 	/**
