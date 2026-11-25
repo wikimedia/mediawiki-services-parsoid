@@ -9,35 +9,21 @@ use Wikimedia\Parsoid\Config\SiteConfig;
  * A helper class to make it easier to compute timing metrics.
  */
 class Timing {
-	/**
-	 * @var float
-	 */
-	private float $startTime;
-
-	/**
-	 * @var ?SiteConfig
-	 */
-	private ?SiteConfig $siteConfig;
-
-	private ?float $elapsed;
+	private ?int $startTime = null;
+	private ?SiteConfig $siteConfig = null;
+	private ?float $elapsed = null;
 	private bool $isTime;
 
 	private function __construct( ?object $configOrMetrics, ?float $elapsed = null, bool $isTime = true ) {
 		if ( $configOrMetrics instanceof SiteConfig ) {
 			$this->siteConfig = $configOrMetrics;
-		} else {
-			$this->siteConfig = null;
 		}
-		$this->startTime = self::millis();
-		$this->elapsed = $elapsed;
+		if ( $elapsed ) {
+			$this->elapsed = $elapsed;
+		} else {
+			$this->startTime = hrtime( true );
+		}
 		$this->isTime = $isTime;
-	}
-
-	/**
-	 * Return the current number of milliseconds since the epoch, as a float.
-	 */
-	public static function millis(): float {
-		return 1000 * microtime( true );
 	}
 
 	/**
@@ -47,7 +33,10 @@ class Timing {
 	 * @return float Number of milliseconds reported
 	 */
 	public function end( ?string $name = null, ?array $labels = [] ): float {
-		$this->elapsed ??= self::millis() - $this->startTime;
+		if ( $this->elapsed === null ) {
+			// This is a real timer: Convert ns to ms
+			$this->elapsed = ( hrtime( true ) - $this->startTime ) / 1e6;
+		}
 		if ( $this->siteConfig ) {
 			// Note that observeTiming takes a value in *milliseconds*
 			// despite the name of the metric ending in `_seconds`.
@@ -60,17 +49,6 @@ class Timing {
 			$this->siteConfig->observeTiming( $name, $observedValue, $labels );
 		}
 		return $this->elapsed;
-	}
-
-	/**
-	 * Override elapsed time of a timing instance
-	 * @param SiteConfig $siteConfig
-	 * @param float $value Value to measure in the metrics (milliseconds if timing)
-	 * @param bool $isTime Flag if fake timing measures time (workaround for histogram)
-	 * @return Timing
-	 */
-	public static function fakeTiming( SiteConfig $siteConfig, float $value, bool $isTime = true ): Timing {
-		return new Timing( $siteConfig, $value, $isTime );
 	}
 
 	/**
