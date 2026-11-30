@@ -1666,17 +1666,17 @@ class DOMDataUtils {
 					return null;
 				}
 
-				if ( $storeInPageBundle && !self::hasInlineRichAttributes( $node ) ) {
-					// PB -> PB but no local data, leave page bundle as-is and return.
-
-					// FIXME: we *should* only need to copy entries from the source
-					// page bundle to the destination page bundle, but we don't know
-					// which ones they are.  If we initialized the destination page
-					// bundle from the source page bundle this wouldn't be an issue
-					// and we could `return null` here.
-					//
-					// return null;
-				}
+				// if ( $storeInPageBundle && !self::hasInlineRichAttributes( $node ) ) {
+				// 	// PB -> PB but no local data, leave page bundle as-is and return.
+				//
+				// 	// FIXME: we *should* only need to copy entries from the source
+				// 	// page bundle to the destination page bundle, but we don't know
+				// 	// which ones they are.  If we initialized the destination page
+				// 	// bundle from the source page bundle this wouldn't be an issue
+				// 	// and we could `return null` here.
+				// 	//
+				// 	// return null;
+				// }
 			}
 
 			// Inline -> PB or PB -> PB/Inline
