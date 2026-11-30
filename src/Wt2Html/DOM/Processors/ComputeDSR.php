@@ -312,7 +312,9 @@ class ComputeDSR implements Wt2HtmlDOMProcessor {
 			$e = $s;
 		}
 
-		$env->trace( "dsr", "BEG: ", DOMUtils::nodeName( $node ), "with [s, e]=", [ $s, $e ] );
+		$tracing = $env->hasTraceFlags();
+		$nodeName = DOMUtils::nodeName( $node );
+		$env->trace( "dsr", "BEG: ", $nodeName, "with [s, e]=", [ $s, $e ] );
 
 		/** @var int|null $ce Child end */
 		$ce = $e;
@@ -325,6 +327,7 @@ class ComputeDSR implements Wt2HtmlDOMProcessor {
 
 		$child = $node->lastChild;
 		while ( $child !== null ) {
+			$childName = DOMUtils::nodeName( $child );
 			$prevChild = $child->previousSibling;
 			$origCE = $ce;
 			$cType = $child->nodeType;
@@ -360,7 +363,7 @@ class ComputeDSR implements Wt2HtmlDOMProcessor {
 					!DOMUtils::isNestedInListItem( $next )
 				) {
 					if ( isset( Consts::$WTQuoteTags[$ndp->name] ) &&
-						isset( Consts::$WTQuoteTags[DOMUtils::nodeName( $child )] ) ) {
+						isset( Consts::$WTQuoteTags[$childName] ) ) {
 						$correction = strlen( $ndp->src );
 						$ce += $correction;
 						$dsrCorrection = $correction;
@@ -377,24 +380,26 @@ class ComputeDSR implements Wt2HtmlDOMProcessor {
 				}
 			}
 
-			$env->trace( "dsr", static function () use ( $child, $cs, $ce ) {
-				// slow, for debugging only
-				$i = 0;
-				foreach ( DOMUtils::childNodes( $child->parentNode ) as $x ) {
-					if ( $x === $child ) {
-						break;
+			if ( $tracing ) {
+				$env->trace( "dsr", static function () use ( $child, $cs, $ce ) {
+					// slow, for debugging only
+					$i = 0;
+					foreach ( DOMUtils::childNodes( $child->parentNode ) as $x ) {
+						if ( $x === $child ) {
+							break;
+						}
+						$i++;
 					}
-					$i++;
-				}
-				return "     CHILD: <" . DOMUtils::nodeName( $child->parentNode ) . ":" . $i .
-					">=" .
-					( $child instanceof Element ? '' : ( $child instanceof Text ? '#' : '!' ) ) .
-					( ( $child instanceof Element ) ?
-						( DOMUtils::nodeName( $child ) === 'meta' ?
-							DOMCompat::getOuterHTML( $child ) : DOMUtils::nodeName( $child ) ) :
-							PHPUtils::jsonEncode( $child->nodeValue ) ) .
-					" with " . PHPUtils::jsonEncode( [ $cs, $ce ] );
-			} );
+					return "     CHILD: <" . DOMUtils::nodeName( $child->parentNode ) . ":" . $i .
+						">=" .
+						( $child instanceof Element ? '' : ( $child instanceof Text ? '#' : '!' ) ) .
+						( ( $child instanceof Element ) ?
+							( DOMUtils::nodeName( $child ) === 'meta' ?
+								DOMCompat::getOuterHTML( $child ) : DOMUtils::nodeName( $child ) ) :
+								PHPUtils::jsonEncode( $child->nodeValue ) ) .
+						" with " . PHPUtils::jsonEncode( [ $cs, $ce ] );
+				} );
+			}
 
 			if ( $cType === XML_TEXT_NODE ) {
 				if ( $ce !== null ) {
@@ -431,14 +436,14 @@ class ComputeDSR implements Wt2HtmlDOMProcessor {
 				if ( $ce !== null && !empty( $dp->autoInsertedEnd ) &&
 					DOMUtils::isQuoteElt( $child )
 				) {
-					$correction = 3 + strlen( DOMUtils::nodeName( $child ) );
+					$correction = 3 + strlen( $childName );
 					if ( $correction === $dsrCorrection ) {
 						$ce -= $correction;
 						$dsrCorrection = 0;
 					}
 				}
 
-				if ( DOMUtils::nodeName( $child ) === "meta" ) {
+				if ( $childName === "meta" ) {
 					if ( $tsr ) {
 						if ( WTUtils::isTplMarkerMeta( $child ) ) {
 							// If this is a meta-marker tag (for templates, extensions),
@@ -548,18 +553,22 @@ class ComputeDSR implements Wt2HtmlDOMProcessor {
 						 * ------------------------------------------------------------- */
 						$newDsr = [ $ccs, $cce ];
 					} else {
-						$env->trace( "dsr", static function () use (
-							$cs, $ce, $stWidth, $etWidth, $ccs, $cce
-						) {
-							return "     before-recursing:" .
-								"[cs,ce]=" . PHPUtils::jsonEncode( [ $cs, $ce ] ) .
-								"; [sw,ew]=" . PHPUtils::jsonEncode( [ $stWidth, $etWidth ] ) .
-								"; subtree-[cs,ce]=" . PHPUtils::jsonEncode( [ $ccs, $cce ] );
-						} );
+						if ( $tracing ) {
+							$env->trace( "dsr", static function () use (
+								$cs, $ce, $stWidth, $etWidth, $ccs, $cce
+							) {
+								return "     before-recursing:" .
+									"[cs,ce]=" . PHPUtils::jsonEncode( [ $cs, $ce ] ) .
+									"; [sw,ew]=" . PHPUtils::jsonEncode( [ $stWidth, $etWidth ] ) .
+									"; subtree-[cs,ce]=" . PHPUtils::jsonEncode( [ $ccs, $cce ] );
+							} );
 
-						$env->trace( "dsr", "<recursion>" );
+							$env->trace( "dsr", "<recursion>" );
+						}
 						$newDsr = $this->computeNodeDSR( $env, $source, $child, $ccs, $cce, $dsrCorrection, $opts );
-						$env->trace( "dsr", "</recursion>" );
+						if ( $tracing ) {
+							$env->trace( "dsr", "</recursion>" );
+						}
 					}
 
 					// $cs = min($child-dom-tree dsr->start - tag-width, current dsr->start)
@@ -583,7 +592,7 @@ class ComputeDSR implements Wt2HtmlDOMProcessor {
 					if ( $ce < 0 ) {
 						if ( !$fosteredNode ) {
 							$env->trace( "dsr/negative",
-								"Negative DSR for node: " . DOMUtils::nodeName( $node ) . "; resetting to zero" );
+								"Negative DSR for node: " . $nodeName . "; resetting to zero" );
 						}
 						$ce = 0;
 					}
@@ -600,11 +609,13 @@ class ComputeDSR implements Wt2HtmlDOMProcessor {
 						$dp->dsr = new DomSourceRange( $cs, $ce, $stWidth, $etWidth, source: $source );
 					}
 
-					$env->trace( "dsr", static function () use ( $child, $cs, $ce ) {
-						return "     UPDATING " . DOMUtils::nodeName( $child ) .
-							" with " . PHPUtils::jsonEncode( [ $cs, $ce ] ) .
-							"; typeof: " . ( DOMCompat::getAttribute( $child, "typeof" ) ?? '' );
-					} );
+					if ( $tracing ) {
+						$env->trace( "dsr", static function () use ( $child, $cs, $ce ) {
+							return "     UPDATING " . DOMUtils::nodeName( $child ) .
+								" with " . PHPUtils::jsonEncode( [ $cs, $ce ] ) .
+								"; typeof: " . ( DOMCompat::getAttribute( $child, "typeof" ) ?? '' );
+						} );
+					}
 				}
 
 				// Propagate any required changes to the right
@@ -641,10 +652,12 @@ class ComputeDSR implements Wt2HtmlDOMProcessor {
 							}
 
 							// Update and move right
-							$env->trace( "dsr", static function () use ( $newCE, $sibling, $siblingDP ) {
-								return "     CHANGING ce.start of " . DOMUtils::nodeName( $sibling ) .
-									" from " . $siblingDP->dsr->start . " to " . $newCE;
-							} );
+							if ( $tracing ) {
+								$env->trace( "dsr", static function () use ( $newCE, $sibling, $siblingDP ) {
+									return "     CHANGING ce.start of " . DOMUtils::nodeName( $sibling ) .
+										" from " . $siblingDP->dsr->start . " to " . $newCE;
+								} );
+							}
 
 							$siblingDP->dsr->start = $newCE;
 							// If we have a dsr->end as well and since we updated
@@ -690,10 +703,10 @@ class ComputeDSR implements Wt2HtmlDOMProcessor {
 		// Detect errors
 		if ( $s !== null && $cs !== $s && !$this->acceptableInconsistency( $opts, $node, $cs, $s ) ) {
 			$env->trace( "dsr/inconsistent", "DSR inconsistency: cs/s mismatch for node:",
-				DOMUtils::nodeName( $node ), "s:", $s, "; cs:", $cs );
+				$nodeName, "s:", $s, "; cs:", $cs );
 		}
 
-		$env->trace( "dsr", "END: ", DOMUtils::nodeName( $node ), "returning: ", $cs, ", ", $e );
+		$env->trace( "dsr", "END: ", $nodeName, "returning: ", $cs, ", ", $e );
 
 		return [ $cs, $e ];
 	}
