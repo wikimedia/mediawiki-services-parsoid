@@ -869,6 +869,15 @@ class DOMDataUtils {
 
 		$options['serializeNewEmptyDp'] = $bag->serializeNewEmptyDp;
 
+		// Special handling for data-mw.
+		// (a) now that DataMw is a class type, we should never actually
+		//     have "invalid" data mw objects in practice;
+		// (b) eventually we can remove support for output content version
+		//    older than 999.x.
+		$options['storeDmwInPb'] = !empty( $options['storeInPageBundle'] ) &&
+			// The pagebundle didn't have data-mw before 999.x
+			Semver::satisfies( $options['outputContentVersion'] ?? '0.0.0', '^999.0.0' );
+
 		// Set the "storage options"
 		$codec = self::getCodec( $node );
 		$codec->setOptions( $options );
@@ -1791,16 +1800,6 @@ class DOMDataUtils {
 			}
 		}
 
-		// Special handling for data-mw.
-		// (a) now that DataMw is a class type, we should never actually
-		//     have "invalid" data mw objects in practice;
-		// (b) eventually we can remove support for output content version
-		//    older than 999.x.
-
-		$storeDmwInPb = $storeInPageBundle &&
-			// The pagebundle didn't have data-mw before 999.x
-			Semver::satisfies( $options['outputContentVersion'] ?? '0.0.0', '^999.0.0' );
-
 		$dmw = $nodeData->mw;
 		if ( $dmw !== null ) {
 			if ( $dmw instanceof DataMw ) {
@@ -1810,7 +1809,7 @@ class DOMDataUtils {
 				// Unwrap the array wrapper added by getNodeData
 				$dmw = $dmw[0];
 			}
-		} elseif ( $storeDmwInPb ) {
+		} elseif ( $options['storeDmwInPb'] ) {
 			// Force a load of data-mw to migrate it from
 			// an inline-attribute to the pagebundle.
 			self::loadRichAttributes( $node, "data-mw" );
@@ -1818,7 +1817,7 @@ class DOMDataUtils {
 		}
 
 		if ( $dmw !== null ) {
-			if ( $storeDmwInPb ) {
+			if ( $options['storeDmwInPb'] ) {
 				$pbData ??= new stdClass;
 				$pbData->mw = $dmw;
 			} else {
