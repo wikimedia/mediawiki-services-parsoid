@@ -612,7 +612,10 @@ class TableFixups {
 		unset( $cellDp->sa );
 
 		// Update DSR
-		if ( !$fromTpl ) {
+		// T426655: DSR might not be valid on the cell, for example, if the
+		// pipeline is inTemplate but we're processing extension tag content
+		// which still does template expansion, but not wrapping.
+		if ( Utils::isValidDSR( $cellDp->dsr ?? null, true ) ) {
 			$excessDP = strlen( $cellAttrSrc ) + (int)$leadingPipe + (int)$trailingPipe;
 			$cellDp->dsr->openWidth -= $excessDP;
 		}

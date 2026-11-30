@@ -1053,6 +1053,31 @@ parsoid=wt2html
 </table>
 !! end
 
+!! test
+Wikilink in template in table cell attribute position in templated extension
+!! options
+parsoid=wt2html
+!! wikitext
+{{1x|
+<divtag>
+{|
+| foo={{1x|[[Main Page]]}} | 123
+|}
+</divtag>
+}}
+!! html/parsoid+integrated
+<span about="#mwt1" class="mw-empty-elt" data-mw='{"parts":[{"template":{"target":{"wt":"1x","href":"./Template:1x"},"params":{"1":{"wt":"\n&lt;divtag>\n{|\n| foo={{1x|[[Main Page]]}} | 123\n|}\n&lt;/divtag>\n"}},"i":0}}]}' typeof="mw:Transclusion"></span>
+<div about="#mwt1" data-mw='{"name":"divtag","attrs":{},"body":{"extsrc":"\n{|\n| foo={{1x|[[Main Page]]}} | 123\n|}\n"}}' typeof="mw:Extension/divtag">
+<table>
+<tbody>
+<tr>
+<td>foo=<a about="#mwt3" data-mw='{"parts":[{"template":{"target":{"wt":"1x","href":"./Template:1x"},"params":{"1":{"wt":"[[Main Page]]"}},"i":0}}]}' href="./Main_Page" rel="mw:WikiLink" title="Main Page" typeof="mw:Transclusion">Main Page</a> | 123</td>
+</tr>
+</tbody>
+</table>
+</div>
+!! end
+
 !! article
 Template:TblOpen
 !! text
