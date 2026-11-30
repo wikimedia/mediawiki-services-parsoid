@@ -37,7 +37,7 @@
 		"wikimedia/json-codec": "^5.0.0",
 		"wikimedia/object-factory": "^6.0.0 || ^7.0.0",
 		"wikimedia/remex-html": "^5.1.0 || ^6.0.0",
-		"wikimedia/utfnormal": "^4.0",
+		"wikimedia/utfnormal": "^4.0 || ^5.0.0",
 		"wikimedia/wikipeg": "^6.0.0",
 		"wikimedia/zest-css": "^4.1.0",
 		"ext-dom": "*"
