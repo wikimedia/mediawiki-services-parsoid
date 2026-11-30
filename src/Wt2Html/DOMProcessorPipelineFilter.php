@@ -8,7 +8,7 @@ use Wikimedia\Parsoid\DOM\DocumentFragment;
 use Wikimedia\Parsoid\DOM\Element;
 
 class DOMProcessorPipelineFilter {
-	public static function hasTemplates( Env $env, Element|DocumentFragment $root ): bool {
+	public static function hasEncapsulatedTemplates( Env $env, Element|DocumentFragment $root ): bool {
 		return $env->getPagePerfFlag( Env::HAS_ENCAPSULATED_TEMPLATES );
 	}
 

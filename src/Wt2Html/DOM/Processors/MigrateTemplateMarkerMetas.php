@@ -179,7 +179,7 @@ class MigrateTemplateMarkerMetas implements Wt2HtmlDOMProcessor {
 		Env $env, Element|DocumentFragment $root, array $options, bool $atTopLevel
 	): bool {
 		// Don't run this on template content
-		return !$options['inTemplate'] && DOMProcessorPipelineFilter::hasTemplates( $env, $root );
+		return !$options['inTemplate'] && DOMProcessorPipelineFilter::hasEncapsulatedTemplates( $env, $root );
 	}
 
 	/**
