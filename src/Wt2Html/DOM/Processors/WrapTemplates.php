@@ -6,6 +6,7 @@ namespace Wikimedia\Parsoid\Wt2Html\DOM\Processors;
 use Wikimedia\Parsoid\Config\Env;
 use Wikimedia\Parsoid\DOM\DocumentFragment;
 use Wikimedia\Parsoid\DOM\Element;
+use Wikimedia\Parsoid\Wt2Html\DOMProcessorPipelineFilter;
 use Wikimedia\Parsoid\Wt2Html\Wt2HtmlDOMProcessor;
 
 class WrapTemplates implements Wt2HtmlDOMProcessor {
@@ -16,7 +17,7 @@ class WrapTemplates implements Wt2HtmlDOMProcessor {
 		Env $env, Element|DocumentFragment $root, array $options, bool $atTopLevel
 	): bool {
 		// Don't run this in template content
-		return !$options['inTemplate'];
+		return !$options['inTemplate'] && DOMProcessorPipelineFilter::hasEncapsulatedTemplates( $env, $root );
 	}
 
 	/**
