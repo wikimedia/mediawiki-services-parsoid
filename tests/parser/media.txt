@@ -673,6 +673,21 @@ thumbsize=220
 !! end
 
 !! test
+Manually-specified thumbnail image redirect
+!! options
+parsoid=wt2html,html2html
+showmedia
+!! wikitext
+[[File:Thumb.png|thumbnail=Redirect to foobar.jpg|caption]]
+!! metadata
+images=Thumb.png
+!! html/php
+<figure typeof="mw:File/Thumb"><a href="/wiki/File:Thumb.png" title="File:Thumb.png"><img resource="/wiki/File:Thumb.png" src="http://example.com/images/3/3a/Foobar.jpg" decoding="async" loading="lazy" width="1941" height="220" class="mw-file-element" /></a><figcaption>caption</figcaption></figure>
+!! html/parsoid+integrated
+<figure data-mw='{"attribs":[["manualthumb",{"txt":"File:Foobar.jpg"}]]}' typeof="mw:File/Thumb"><a href="./File:Thumb.png"><img class="mw-file-element" data-file-height="220" data-file-type="bitmap" data-file-width="1941" decoding="async" height="220" loading="lazy" resource="./File:Thumb.png" src="http://example.com/images/3/3a/Foobar.jpg" width="1941"/></a><figcaption>caption</figcaption></figure>
+!! end
+
+!! test
 Manually-specified thumbnail image (backwards compat)
 !! options
 thumbsize=220

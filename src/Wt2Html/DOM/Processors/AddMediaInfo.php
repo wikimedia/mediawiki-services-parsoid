@@ -488,7 +488,7 @@ class AddMediaInfo implements Wt2HtmlDOMProcessor {
 
 	private static function replaceAnchor(
 		Env $env, PegTokenizer $urlParser, array $errs,
-		Element $oldAnchor, array $attrs, DataMw $dataMw, bool $isImage,
+		Element $oldAnchor, Title $title, DataMw $dataMw, bool $isImage,
 		?string $captionText, int $page, string $lang, bool $isManualThumb
 	): Element {
 		$doc = $oldAnchor->ownerDocument;
@@ -496,8 +496,8 @@ class AddMediaInfo implements Wt2HtmlDOMProcessor {
 
 		if ( $isImage || $errs ) {
 			$anchor = $doc->createElement( 'a' );
-			$addDescriptionLink = static function ( Title $title ) use (
-				$env, $anchor, $page, $lang, $isManualThumb
+			$addDescriptionLink = static function () use (
+				$env, $anchor, $page, $lang, $isManualThumb, $title
 			): void {
 				$href = $env->makeLink( $title );
 				$qs = [];
@@ -552,7 +552,7 @@ class AddMediaInfo implements Wt2HtmlDOMProcessor {
 						$env->getMetadata()->addLink( $link, 0 );
 					} else {
 						// Treat same as if link weren't present
-						$addDescriptionLink( $attrs['title'] );
+						$addDescriptionLink();
 						// but preserve for roundtripping
 						$discard = false;
 					}
@@ -561,7 +561,7 @@ class AddMediaInfo implements Wt2HtmlDOMProcessor {
 					DOMDataUtils::getAttrFromDataMw( $dataMw, 'link', /* keep */false );
 				}
 			} else {
-				$addDescriptionLink( $attrs['title'] );
+				$addDescriptionLink();
 			}
 		} else {
 			$anchor = $doc->createElement( 'span' );
@@ -751,6 +751,7 @@ class AddMediaInfo implements Wt2HtmlDOMProcessor {
 						$file = [ $title->getDBkey(), $dims ];
 						$manualKey = md5( json_encode( $file ) );
 						$files[$manualKey] = $file;
+						$attrs['manualtitle'] = $title;
 					}
 				}
 			}
@@ -933,16 +934,32 @@ class AddMediaInfo implements Wt2HtmlDOMProcessor {
 				$elt = self::$handler( $env, $span, $attrs, $info, $dataMw, $container, $alt );
 				DOMCompat::getClassList( $elt )->add( 'mw-file-element' );
 			}
+			'@phan-var Element $elt';
 
 			// Record a missing file too, as the legacy parser does.
 			// Special:WantedFiles uses the imagelinks table.
+			$title = $attrs['title'];
 			$timestamp = $info['timestamp'] ?? null;
 			$sha1 = $info['sha1'] ?? null;
-			$env->getMetadata()->addImage( $attrs['title'], $timestamp, $sha1 );
-			// Also record the redirect target, as the legacy parser does.
+			$env->getMetadata()->addImage( $title, $timestamp, $sha1 );
+
 			$canonical = $info['canonicaltitle'] ?? null;
-			if ( $canonical && !$attrs['title']->isSameLinkAs( $canonical ) ) {
-				$env->getMetadata()->addImage( $canonical, $timestamp, $sha1 );
+			$compareTitle = $isManualThumb ? $attrs['manualtitle'] : $title;
+			if ( $canonical && !$compareTitle->isSameLinkAs( $canonical ) ) {
+				if ( $isManualThumb ) {
+					$attr = DOMDataUtils::getAttrFromDataMw( $dataMw, 'manualthumb', true );
+					if ( $attr !== null ) {
+						$attr->value['txt'] = $canonical->getPrefixedText();
+					}
+				} else {
+					// Also record the redirect target, as the legacy parser does.
+					$env->getMetadata()->addImage( $canonical, $timestamp, $sha1 );
+
+					$title = Title::newFromLinkTarget( $canonical, $env->getSiteConfig() );
+					DOMDataUtils::addNormalizedAttribute(
+						$elt, 'resource', $env->makeLink( $title ), null, true
+					);
+				}
 			}
 
 			if ( $broken ) {
@@ -950,7 +967,7 @@ class AddMediaInfo implements Wt2HtmlDOMProcessor {
 			}
 
 			$anchor = self::replaceAnchor(
-				$env, $urlParser, $errs, $anchor, $attrs, $dataMw, $isImage, $captionText,
+				$env, $urlParser, $errs, $anchor, $title, $dataMw, $isImage, $captionText,
 				(int)( $attrs['dims']['page'] ?? 0 ),
 				$attrs['dims']['lang'] ?? '',
 				$isManualThumb
