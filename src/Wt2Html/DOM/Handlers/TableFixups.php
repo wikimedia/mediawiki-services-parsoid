@@ -26,7 +26,6 @@ use Wikimedia\Parsoid\Utils\PHPUtils;
 use Wikimedia\Parsoid\Utils\PipelineUtils;
 use Wikimedia\Parsoid\Utils\Utils;
 use Wikimedia\Parsoid\Utils\WTUtils;
-use Wikimedia\Parsoid\Wt2Html\Frame;
 use Wikimedia\Parsoid\Wt2Html\PegTokenizer;
 
 /**
@@ -532,8 +531,11 @@ class TableFixups {
 	 *   in a wikitext-to-fragment pipeline.
 	 */
 	private static function convertAttribsToContent(
-		Env $env, Frame $frame, Element $cell, bool $leadingPipe, bool $trailingPipe
+		DTState $dtState, Element $cell, bool $leadingPipe, bool $trailingPipe
 	): void {
+		$env = $dtState->env;
+		$frame = $dtState->options['frame'];
+
 		$doc = $cell->ownerDocument;
 		$cellDp = DOMDataUtils::getDataParsoid( $cell );
 		$cellAttrSrc = $cellDp->getTemp()->attrSrc ?? null;
@@ -546,7 +548,8 @@ class TableFixups {
 
 		// Process attribute wikitext as HTML
 		$leadingPipeChar = DOMUtils::nodeName( $cell ) === 'td' ? '|' : '!';
-		$fromTpl = WTUtils::fromTemplatedContent( $cell );
+		$fromTpl = WTUtils::fromTemplatedContent( $cell ) ||
+			$dtState->options['inTemplate'];
 		if ( !preg_match( "#['[{<]#", $cellAttrSrc ) ) {
 			// Optimization:
 			// - SOL constructs like =-*# won't be found here
@@ -711,7 +714,7 @@ class TableFixups {
 				// $prev is of form "||.." in SOL position, no attributes, some content
 				// Combined wikitext is "||..|.."
 				// => <td>..|..</td>
-				self::convertAttribsToContent( $env, $frame, $cell, true, true );
+				self::convertAttribsToContent( $dtState, $cell, true, true );
 				self::mergeCells( $prevCellSrc, $prev, $cell );
 				return $next;
 			} else {
@@ -727,7 +730,7 @@ class TableFixups {
 			// => merge $prev into $cell
 			//    if $cell had attributes, those become $cell's leading content with a trailing pipe
 			if ( $cellIsTd && $cellHasAttrs ) {
-				self::convertAttribsToContent( $env, $frame, $cell, false, true );
+				self::convertAttribsToContent( $dtState, $cell, false, true );
 			}
 
 			// If $cell is a <th>, we need a pipe for us to reprocess $prev's content
@@ -735,7 +738,7 @@ class TableFixups {
 			if ( !$cellIsTd && !$cellHasAttrs ) {
 				// $cell's "!" char should become content now when $prev
 				// and $cell are merged below. This code is equivalent to
-				// calling convertAttribsToContent( $env, $frame, $cell, true, false )
+				// calling convertAttribsToContent( $dtState, $cell, true, false )
 				$pipe = $cell->ownerDocument->createTextNode( '!' );
 				$cell->insertBefore( $pipe, $cell->firstChild );
 			} elseif ( $prevCellContent !== '' ) {
@@ -768,7 +771,7 @@ class TableFixups {
 						$cell->insertBefore( $pipe, $cell->firstChild );
 					} elseif ( $cellHasAttrs ) {
 						// We skipped <th> above
-						self::convertAttribsToContent( $env, $frame, $cell, true, true );
+						self::convertAttribsToContent( $dtState, $cell, true, true );
 					}
 				}
 			}
@@ -781,13 +784,13 @@ class TableFixups {
 			// => no cell merging,
 			//    $prev's attributes are actually its contents
 			//    migrate "|" to $cell
-			self::convertAttribsToContent( $env, $frame, $prev, false, false );
+			self::convertAttribsToContent( $dtState, $prev, false, false );
 			self::transferSourceBetweenCells( '|', $prev, $cell, true /* emptyFromContent */ );
 			return true;
 		} else {
 			// $prev has attributes and is of form "|..|.." in SOL or "||..|.." in non-SOL
 			// => $cell merges into $prev (its attrs & pipes become content)
-			self::convertAttribsToContent( $env, $frame, $cell, true, true );
+			self::convertAttribsToContent( $dtState, $cell, true, true );
 			self::mergeCells( $prevCellSrc, $prev, $cell );
 			return $next;
 		}
@@ -994,7 +997,7 @@ class TableFixups {
 
 		$cellDp = DOMDataUtils::getDataParsoid( $cell );
 		if ( isset( $cellDp->getTemp()->cellAttrTerminatorSeen ) ) {
-			self::convertAttribsToContent( $dtState->env, $dtState->options['frame'], $cell, false, true );
+			self::convertAttribsToContent( $dtState, $cell, false, true );
 			unset( $cellDp->getTemp()->cellAttrTerminatorSeen );
 			// Reprocess $cell in case this round makes it suitable
 			// for additional processing.

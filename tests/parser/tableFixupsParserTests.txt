@@ -1071,7 +1071,7 @@ parsoid=wt2html
 <table>
 <tbody>
 <tr>
-<td>foo=<a about="#mwt3" data-mw='{"parts":[{"template":{"target":{"wt":"1x","href":"./Template:1x"},"params":{"1":{"wt":"[[Main Page]]"}},"i":0}}]}' href="./Main_Page" rel="mw:WikiLink" title="Main Page" typeof="mw:Transclusion">Main Page</a> | 123</td>
+<td>foo=<a href="./Main_Page" rel="mw:WikiLink" title="Main Page">Main Page</a> | 123</td>
 </tr>
 </tbody>
 </table>
