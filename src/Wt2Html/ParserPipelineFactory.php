@@ -116,8 +116,9 @@ class ParserPipelineFactory {
 				[ 'nodeName' => 'th', 'action' => [ TableFixups::class, 'handleTableCellTemplates' ] ],
 			],
 			'runFilters' => [
-				[ DOMProcessorPipelineFilter::class, "hasLists" ],
-				[ DOMProcessorPipelineFilter::class, "hasEncapsulatedTemplates" ]
+				// FIXME: Env::HAS_ENCAPSULATED_TEMPLATES is added late
+				// [ DOMProcessorPipelineFilter::class, "hasLists" ],
+				// [ DOMProcessorPipelineFilter::class, "hasEncapsulatedTemplates" ]
 			]
 		],
 		'dedupe-styles' => [
