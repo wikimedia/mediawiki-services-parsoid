@@ -697,6 +697,29 @@ class DOMDataUtils {
 		self::setShadowInfoIfModified( $node, $name, $val, $origVal, $skipOrig );
 	}
 
+	public static function getAttrFromDataMw(
+		DataMw $dataMw, string $key, bool $keep
+	): ?DataMwAttrib {
+		$arr = $dataMw->attribs ?? [];
+		$i = false;
+		foreach ( $arr as $k => $a ) {
+			$txt = $a->getKeyString();
+			if ( $txt === $key ) {
+				$i = $k;
+				break;
+			}
+		}
+		if ( $i === false ) {
+			return null;
+		}
+		$ret = $arr[$i];
+		if ( !$keep && !isset( $ret->value['html'] ) ) {
+			array_splice( $arr, $i, 1 );
+			$dataMw->attribs = $arr;
+		}
+		return $ret;
+	}
+
 	/**
 	 * Removes the `data-*` attribute from a node, and migrates the data to the
 	 * given DomPageBundle. Generates a unique id but attempts to keep user defined ids.

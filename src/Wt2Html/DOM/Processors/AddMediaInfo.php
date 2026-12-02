@@ -164,8 +164,8 @@ class AddMediaInfo implements Wt2HtmlDOMProcessor {
 	 */
 	private static function parseFrag( array $info, DataMw $dataMw ): string {
 		$frag = '';
-		$starttime = WTSUtils::getAttrFromDataMw( $dataMw, 'starttime', true );
-		$endtime = WTSUtils::getAttrFromDataMw( $dataMw, 'endtime', true );
+		$starttime = DOMDataUtils::getAttrFromDataMw( $dataMw, 'starttime', true );
+		$endtime = DOMDataUtils::getAttrFromDataMw( $dataMw, 'endtime', true );
 		if ( $starttime || $endtime ) {
 			$frag .= '#t=';
 			if ( $starttime ) {
@@ -283,11 +283,11 @@ class AddMediaInfo implements Wt2HtmlDOMProcessor {
 		$audio->setAttribute( 'controls', '' );
 		$audio->setAttribute( 'preload', 'none' );
 
-		$muted = WTSUtils::getAttrFromDataMw( $dataMw, 'muted', false );
+		$muted = DOMDataUtils::getAttrFromDataMw( $dataMw, 'muted', false );
 		if ( $muted ) {
 			$audio->setAttribute( 'muted', '' );
 		}
-		$loop = WTSUtils::getAttrFromDataMw( $dataMw, 'loop', false );
+		$loop = DOMDataUtils::getAttrFromDataMw( $dataMw, 'loop', false );
 		if ( $loop ) {
 			$audio->setAttribute( 'loop', '' );
 		}
@@ -345,11 +345,11 @@ class AddMediaInfo implements Wt2HtmlDOMProcessor {
 		$video->setAttribute( 'controls', '' );
 		$video->setAttribute( 'preload', 'none' );
 
-		$muted = WTSUtils::getAttrFromDataMw( $dataMw, 'muted', false );
+		$muted = DOMDataUtils::getAttrFromDataMw( $dataMw, 'muted', false );
 		if ( $muted ) {
 			$video->setAttribute( 'muted', '' );
 		}
-		$loop = WTSUtils::getAttrFromDataMw( $dataMw, 'loop', false );
+		$loop = DOMDataUtils::getAttrFromDataMw( $dataMw, 'loop', false );
 		if ( $loop ) {
 			$video->setAttribute( 'loop', '' );
 		}
@@ -492,7 +492,7 @@ class AddMediaInfo implements Wt2HtmlDOMProcessor {
 		?string $captionText, int $page, string $lang, bool $isManualThumb
 	): Element {
 		$doc = $oldAnchor->ownerDocument;
-		$attr = WTSUtils::getAttrFromDataMw( $dataMw, 'link', true );
+		$attr = DOMDataUtils::getAttrFromDataMw( $dataMw, 'link', true );
 
 		if ( $isImage || $errs ) {
 			$anchor = $doc->createElement( 'a' );
@@ -558,7 +558,7 @@ class AddMediaInfo implements Wt2HtmlDOMProcessor {
 					}
 				}
 				if ( $discard ) {
-					WTSUtils::getAttrFromDataMw( $dataMw, 'link', /* keep */false );
+					DOMDataUtils::getAttrFromDataMw( $dataMw, 'link', /* keep */false );
 				}
 			} else {
 				$addDescriptionLink( $attrs['title'] );
@@ -681,7 +681,7 @@ class AddMediaInfo implements Wt2HtmlDOMProcessor {
 				$uprightFactor = (float)$uprightFactor;
 			}
 
-			$page = WTSUtils::getAttrFromDataMw( $dataMw, 'page', true );
+			$page = DOMDataUtils::getAttrFromDataMw( $dataMw, 'page', true );
 			if ( $page ) {
 				$dims['page'] = $page->value['txt'];
 			}
@@ -695,8 +695,8 @@ class AddMediaInfo implements Wt2HtmlDOMProcessor {
 			// but only for rendering.
 			// "starttime" should be used if "thumbtime" isn't present,
 			// but only for rendering.
-			$thumbtime = WTSUtils::getAttrFromDataMw( $dataMw, 'thumbtime', true );
-			$starttime = WTSUtils::getAttrFromDataMw( $dataMw, 'starttime', true );
+			$thumbtime = DOMDataUtils::getAttrFromDataMw( $dataMw, 'thumbtime', true );
+			$starttime = DOMDataUtils::getAttrFromDataMw( $dataMw, 'starttime', true );
 			if ( $thumbtime || $starttime ) {
 				$seek = $thumbtime && ( $thumbtime->value['txt'] ?? false )
 					? $thumbtime->value['txt']
@@ -737,7 +737,7 @@ class AddMediaInfo implements Wt2HtmlDOMProcessor {
 			} else {
 				$files[$infoKey] = $file;
 
-				$manualthumb = WTSUtils::getAttrFromDataMw( $dataMw, 'manualthumb', true );
+				$manualthumb = DOMDataUtils::getAttrFromDataMw( $dataMw, 'manualthumb', true );
 				if ( $manualthumb !== null ) {
 					$val = $manualthumb->value['txt'];
 					$title = $env->makeTitleFromText( $val, $attrs['title']->getNamespace(), true );
@@ -918,7 +918,7 @@ class AddMediaInfo implements Wt2HtmlDOMProcessor {
 
 			$alt = null;
 			$keepAltInDataMw = !$isImage || $errs;
-			$attr = WTSUtils::getAttrFromDataMw( $dataMw, 'alt', $keepAltInDataMw );
+			$attr = DOMDataUtils::getAttrFromDataMw( $dataMw, 'alt', $keepAltInDataMw );
 			if ( $attr !== null ) {
 				$alt = $attr->value['txt'];
 			} elseif ( $captionText ) {

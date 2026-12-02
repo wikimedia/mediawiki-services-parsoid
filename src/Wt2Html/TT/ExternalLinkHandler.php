@@ -6,7 +6,6 @@ namespace Wikimedia\Parsoid\Wt2Html\TT;
 use Wikimedia\Parsoid\Core\Sanitizer;
 use Wikimedia\Parsoid\DOM\Element;
 use Wikimedia\Parsoid\DOM\Node;
-use Wikimedia\Parsoid\Html2Wt\WTSUtils;
 use Wikimedia\Parsoid\NodeData\DataParsoid;
 use Wikimedia\Parsoid\NodeData\TemplateInfo;
 use Wikimedia\Parsoid\Tokens\EndTagTk;
@@ -314,7 +313,7 @@ class ExternalLinkHandler extends XMLTagBasedHandler {
 			return null;
 		}
 
-		$df = WTSUtils::getAttrFromDataMw(
+		$df = DOMDataUtils::getAttrFromDataMw(
 			$token->dataMw, 'href', true
 		)->value['html'] ?? null;
 		if ( $df == null ) {

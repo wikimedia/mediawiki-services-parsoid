@@ -1157,7 +1157,7 @@ class LinkHandlerUtils {
 
 		// Try to identify the local title to use for the link.
 
-		$linkFromDataMw = WTSUtils::getAttrFromDataMw( $outerDMW, 'link', true );
+		$linkFromDataMw = DOMDataUtils::getAttrFromDataMw( $outerDMW, 'link', true );
 		if ( $linkFromDataMw !== null ) {
 			// "link" attribute on the `outerElt` takes precedence
 			if ( isset( $linkFromDataMw->value['html'] ) ) {
@@ -1392,7 +1392,7 @@ class LinkHandlerUtils {
 		foreach ( $mwParams as $o ) {
 			$v = $outerDMW->{$o['prop']} ?? null;
 			if ( $v === null ) {
-				$a = WTSUtils::getAttrFromDataMw( $outerDMW, $o['ck'], true );
+				$a = DOMDataUtils::getAttrFromDataMw( $outerDMW, $o['ck'], true );
 				if ( $a !== null ) {
 					if ( isset( $a->value['html'] ) ) {
 						$si = $state->serializer->getAttributeValueAsShadowInfo( $outerElt, $o['ck'] );

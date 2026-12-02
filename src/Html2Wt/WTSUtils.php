@@ -8,8 +8,6 @@ use Wikimedia\Parsoid\Core\DomSourceRange;
 use Wikimedia\Parsoid\DOM\Element;
 use Wikimedia\Parsoid\DOM\Node;
 use Wikimedia\Parsoid\DOM\Text;
-use Wikimedia\Parsoid\NodeData\DataMw;
-use Wikimedia\Parsoid\NodeData\DataMwAttrib;
 use Wikimedia\Parsoid\Utils\CounterType;
 use Wikimedia\Parsoid\Utils\DiffDOMUtils;
 use Wikimedia\Parsoid\Utils\DOMDataUtils;
@@ -317,39 +315,6 @@ class WTSUtils {
 			}
 		}
 		return false;
-	}
-
-	/**
-	 * FIXME: This method should probably be moved to DOMDataUtils class since
-	 * it is used by both html2wt and wt2html code
-	 *
-	 * @param DataMw $dataMw
-	 * @param string $key
-	 * @param bool $keep
-	 * @return ?DataMwAttrib
-	 */
-	public static function getAttrFromDataMw(
-		DataMw $dataMw, string $key, bool $keep
-	): ?DataMwAttrib {
-		$arr = $dataMw->attribs ?? [];
-		$i = false;
-		foreach ( $arr as $k => $a ) {
-			$txt = $a->getKeyString();
-			if ( $txt === $key ) {
-				$i = $k;
-				break;
-			}
-		}
-		if ( $i === false ) {
-			return null;
-		}
-
-		$ret = $arr[$i];
-		if ( !$keep && !isset( $ret->value['html'] ) ) {
-			array_splice( $arr, $i, 1 );
-			$dataMw->attribs = $arr;
-		}
-		return $ret;
 	}
 
 	/**
