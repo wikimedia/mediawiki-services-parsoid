@@ -1,6 +1,6 @@
 !! options
 version=2
-parsoid-compatible=wt2html,wt2wt
+parsoid-compatible=wt2html,wt2wt,html2html
 !! end
 
 !! article
