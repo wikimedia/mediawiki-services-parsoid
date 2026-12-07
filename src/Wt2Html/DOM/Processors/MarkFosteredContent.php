@@ -298,7 +298,9 @@ class MarkFosteredContent implements Wt2HtmlDOMProcessor {
 	public function shouldRun(
 		Env $env, Element|DocumentFragment $root, array $options, bool $atTopLevel
 	): bool {
-		return true;
+		// Don't run this in template content. TreeBuilderStage doesn't add
+		// foster boxes or transclusion shadows there, so there's nothing to do.
+		return !$options['inTemplate'];
 	}
 
 	/**

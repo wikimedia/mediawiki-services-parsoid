@@ -326,6 +326,37 @@ class LinterTest extends TestCase {
 	}
 
 	/**
+	 * @covers \Wikimedia\Parsoid\Wt2Html\DOM\Processors\Linter::lintFostered
+	 */
+	public function testFosteredContentInTransclusions(): void {
+		$table = '<table>foo<tr><td>bar</td></tr></table>';
+		$tplTable = '{{1x|<table>}}foo<tr><td>bar</td></tr></table>';
+
+		$desc = 'should lint fostered content in extension tag content';
+		$result = $this->wtToLint( "<linter>$table</linter>" );
+		$this->assertCount( 1, $result, $desc );
+		$this->assertEquals( 'fostered', $result[0]['type'], $desc );
+		$this->assertEquals( [ 8, 47, 7, 8 ], $result[0]['dsr'], $desc );
+		$this->assertNull( $result[0]['templateInfo'], $desc );
+
+		$desc = 'should not lint fostered content in a table from a template';
+		$this->expectEmptyResults( $desc, "{{1x|$table}}" );
+
+		$desc = 'should not lint fostered content in a table opened by a template';
+		$this->expectEmptyResults( $desc, $tplTable );
+
+		$desc = 'should not lint fostered content in a table opened by a template ' .
+			'in extension tag content';
+		$this->expectEmptyResults( $desc, "<linter>$tplTable</linter>" );
+
+		$desc = 'should not lint fostered content in an extension tag from a template';
+		$this->expectEmptyResults( $desc, "{{1x|<linter>$table</linter>}}" );
+
+		$desc = 'should not lint fostered content in an extension tag from {{#tag:}}';
+		$this->expectEmptyResults( $desc, "{{#tag:linter|$table}}" );
+	}
+
+	/**
 	 * @covers \Wikimedia\Parsoid\Wt2Html\DOM\Processors\Linter::lintBogusImageOptions
 	 */
 	public function testBogusImageOptions(): void {
