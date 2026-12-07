@@ -48,15 +48,17 @@ class LinkHandlerUtils {
 		$tail = $dp->tail ?? '';
 		$prefix = $dp->prefix ?? '';
 
-		$tailLen = strlen( $tail );
-		if ( $tailLen && str_ends_with( $contentString, $tail ) ) {
-			// strip the tail off the content
-			$contentString = substr( $contentString, 0, -$tailLen );
+		// Drop a tail or prefix that the content no longer has (T447532)
+		if ( $tail !== '' && str_ends_with( $contentString, $tail ) ) {
+			$contentString = substr( $contentString, 0, -strlen( $tail ) );
+		} else {
+			$tail = '';
 		}
 
-		$prefixLen = strlen( $prefix );
-		if ( $prefixLen && str_starts_with( $contentString, $prefix ) ) {
-			$contentString = substr( $contentString, $prefixLen );
+		if ( $prefix !== '' && str_starts_with( $contentString, $prefix ) ) {
+			$contentString = substr( $contentString, strlen( $prefix ) );
+		} else {
+			$prefix = '';
 		}
 
 		return (object)[
