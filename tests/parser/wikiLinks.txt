@@ -1222,6 +1222,16 @@ language=kaa
 !! end
 
 !! test
+Edited link content that no longer ends with the link trail drops the trail (T447532)
+!! options
+parsoid=html2wt
+!! html/parsoid
+<p><a rel="mw:WikiLink" href="./Link" title="Link" data-parsoid='{"a":{"href":"./Link"},"sa":{"href":"link"},"stx":"simple","tail":"er"}'>linkers</a></p>
+!! wikitext
+[[link|linkers]]
+!! end
+
+!! test
 Link with multiple ":" in a subpage-supporting namespace (T65636)
 !! wikitext
 [[User:Foo/Test/63636:Bar|Test]]
