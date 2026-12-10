@@ -18,7 +18,6 @@ use Wikimedia\Parsoid\Html2Wt\WikitextSerializer;
 use Wikimedia\Parsoid\Utils\ContentUtils;
 use Wikimedia\Parsoid\Utils\DOMDataUtils;
 use Wikimedia\Parsoid\Utils\DOMTraverser;
-use Wikimedia\Parsoid\Utils\Timing;
 
 class ContentModelHandler extends IContentModelHandler {
 
@@ -265,9 +264,6 @@ class ContentModelHandler extends IContentModelHandler {
 		ParsoidExtensionAPI $extApi, ?SelectiveUpdateData $selectiveUpdateData = null
 	): string {
 		$env = $this->env;
-		$siteConfig = $env->getSiteConfig();
-		$setupTiming = Timing::start( $siteConfig );
-
 		$this->canonicalizeDOM( $env, $env->getTopLevelDoc(), false );
 
 		$serializerOpts = [ 'selserData' => $selectiveUpdateData ];
@@ -281,16 +277,8 @@ class ContentModelHandler extends IContentModelHandler {
 			$wtsType = 'noselser';
 		}
 
-		$setupTiming->end( 'html2wt_setup_seconds', [] );
-
-		$preprocTiming = Timing::start( $siteConfig );
 		$this->preprocessEditedDOM( $env, $env->getTopLevelDoc() );
-		$preprocTiming->end( 'html2wt_preprocess_seconds', [] );
-
-		$serializeTiming = Timing::start( $siteConfig );
 		$res = $serializer->serializeDOM( $env->getTopLevelDoc() );
-		$serializeTiming->end( "html2wt_serialize_seconds", [ 'wts' => $wtsType ] );
-
 		return $res;
 	}
 

@@ -15,7 +15,6 @@ use Wikimedia\Parsoid\NodeData\TempData;
 use Wikimedia\Parsoid\Utils\ContentUtils;
 use Wikimedia\Parsoid\Utils\DOMDataUtils;
 use Wikimedia\Parsoid\Utils\DOMUtils;
-use Wikimedia\Parsoid\Utils\Timing;
 use Wikimedia\Parsoid\Utils\Utils;
 use Wikimedia\Parsoid\Utils\WTUtils;
 use Wikimedia\Parsoid\Wikitext\Consts;
@@ -200,9 +199,7 @@ class SelectiveSerializer {
 			$diff = [ 'isEmpty' => false ];
 			$body = DOMCompat::getBody( $this->env->getDOMDiff() );
 		} else {
-			$domDiffTiming = Timing::start( $this->env->getSiteConfig() );
 			$diff = ( new DOMDiff( $this->env ) )->diff( $oldBody, $body );
-			$domDiffTiming->end( 'html2wt_domDiff_seconds', [ 'wts' => 'selser' ] );
 		}
 
 		if ( $diff['isEmpty'] ) {
