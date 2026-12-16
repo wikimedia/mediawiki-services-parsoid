@@ -446,3 +446,29 @@ a<b <pre>x</pre>
 <p>a&lt;b</p>
 <pre data-mw='{"name":"pre","attrs":{},"body":{"extsrc":"x"}}' typeof="mw:Extension/pre">x</pre>
 !! end
+
+## T405071: Test covers the attribute expander's splitTokens to avoid hoisting
+## closed templates on the line
+!! test
+Broken template with newline in table row attribute position
+!! options
+parsoid=wt2html
+!! wikitext
+{|
+|-{{d{{1x|<span>123</span>}}
+}}
+| a
+|}
+!! html/php
+
+
+}}
+<table><tbody><tr>
+<td>a
+</td></tr></tbody></table>
+!! html/parsoid
+<table>
+<tbody><tr about="#mwt4" typeof="mw:ExpandedAttrs" data-mw='{"attribs":[[{"txt":"{{d123}}","html":"{{d&lt;span about=\"#mwt3\" typeof=\"mw:Transclusion\" data-parsoid=&apos;{\"dsr\":[8,31,null,null],\"pi\":[[{\"k\":\"1\"}]],\"stx\":\"html\"}&apos; data-mw=&apos;{\"parts\":[{\"template\":{\"target\":{\"wt\":\"1x\",\"href\":\"./Template:1x\"},\"params\":{\"1\":{\"wt\":\"&amp;lt;span>123&amp;lt;/span>\"}},\"i\":0}}]}&apos;>123&lt;/span>\n}}"},{"html":""}]]}'>
+<td>a</td></tr>
+</tbody></table>
+!! end

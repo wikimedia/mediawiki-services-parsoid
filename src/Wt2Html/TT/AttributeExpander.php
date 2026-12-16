@@ -69,7 +69,7 @@ class AttributeExpander extends UniversalTokenHandler {
 
 	/**
 	 * @phpcs:ignore Generic.Files.LineLength.TooLong
-	 * @return array{metaTokens: list{0?: SelfclosingTagTk}, preNLBuf: list<string|Token>, postNLBuf: list<string|Token>}
+	 * @return array{metaTokens: list{0?: SelfclosingTagTk}, preNLBuf: list<string|Token>, postNLBuf: list<string|Token>, usesMixedAttrContentTpl: bool, hasGeneratedContent: bool}
 	 */
 	private static function splitTokens(
 		Frame $frame, XMLTagTk $token, int $nlTkPos, array $tokens, bool $wrapTemplates
@@ -77,6 +77,7 @@ class AttributeExpander extends UniversalTokenHandler {
 		$preNLBuf = [];
 		$postNLBuf = [];
 		$startMeta = null;
+		$hasGeneratedContent = false;
 
 		// Split the token array around the first newline token.
 		$startMetaIndex = null;
@@ -92,11 +93,19 @@ class AttributeExpander extends UniversalTokenHandler {
 					// Everything before it is assumed to be closed.
 					$typeMatch = [];
 					if ( $type &&
-						preg_match( self::META_TYPE_MATCHER, $type, $typeMatch ) &&
-						!str_ends_with( $typeMatch[1], '/End' )
+						preg_match( self::META_TYPE_MATCHER, $type, $typeMatch )
 					) {
-						$startMeta = $t;
-						$startMetaIndex = $i;
+						if ( !str_ends_with( $typeMatch[1], '/End' ) ) {
+							$startMeta = $t;
+							$startMetaIndex = $i;
+						} elseif ( $startMeta && (
+							$t->getAttributeV( 'about' ) ===
+								$startMeta->getAttributeV( 'about' )
+						) ) {
+							$startMeta = null;
+							$startMetaIndex = null;
+							$hasGeneratedContent = true;
+						}
 					}
 				}
 
@@ -115,7 +124,11 @@ class AttributeExpander extends UniversalTokenHandler {
 			if ( count( $preNLBuf ) === 1 ) {
 				// Nothing to do since all real content (except the meta token)
 				// is after the newline.
-				return [ 'metaTokens' => [], 'preNLBuf' => [], 'postNLBuf' => $tokens ];
+				return [
+					'metaTokens' => [], 'preNLBuf' => [], 'postNLBuf' => $tokens,
+					'usesMixedAttrContentTpl' => true,
+					'hasGeneratedContent' => false
+				];
 			} else {
 				// Clear $startMeta from $preNLBuf - setting to '' is sufficient.
 				$preNLBuf[$startMetaIndex] = '';
@@ -154,10 +167,18 @@ class AttributeExpander extends UniversalTokenHandler {
 				$dp->tsr->start = $token->dataParsoid->tsr->start;
 				$metaTokens = [ $startMeta ];
 
-				return [ 'metaTokens' => $metaTokens, 'preNLBuf' => $preNLBuf, 'postNLBuf' => $postNLBuf ];
+				return [
+					'metaTokens' => $metaTokens, 'preNLBuf' => $preNLBuf, 'postNLBuf' => $postNLBuf,
+					'usesMixedAttrContentTpl' => true,
+					'hasGeneratedContent' => false,
+				];
 			}
 		} else {
-			return [ 'metaTokens' => [], 'preNLBuf' => $tokens, 'postNLBuf' => [] ];
+			return [
+				'metaTokens' => [], 'preNLBuf' => $tokens, 'postNLBuf' => [],
+				'usesMixedAttrContentTpl' => false,
+				'hasGeneratedContent' => $hasGeneratedContent
+			];
 		}
 	}
 
@@ -396,10 +417,10 @@ class AttributeExpander extends UniversalTokenHandler {
 					$nlTkPos = self::nlTkIndex( $nlTkOkay, $expandedK, $wrapTemplates );
 					if ( $nlTkPos !== -1 ) {
 						// Scenario 1 from the documentation comment above.
-						$keyUsesMixedAttrContentTpl = true;
 						$updatedK = self::splitTokens(
 							$this->manager->getFrame(), $token, $nlTkPos, $expandedK, $wrapTemplates
 						);
+						$keyUsesMixedAttrContentTpl = $updatedK['usesMixedAttrContentTpl'];
 						$expandedK = $updatedK['preNLBuf'];
 						$postNLToks = $updatedK['postNLBuf'];
 						$metaTokens = $updatedK['metaTokens'];
@@ -492,11 +513,11 @@ class AttributeExpander extends UniversalTokenHandler {
 					$nlTkPos = self::nlTkIndex( $nlTkOkay, $expandedV, $wrapTemplates );
 					if ( $nlTkPos !== -1 ) {
 						// Scenario 1 from the documentation comment above.
-						$valUsesMixedAttrContentTpl = true;
 						$updatedV = self::splitTokens(
 							$this->manager->getFrame(), $token, $nlTkPos,
 							$expandedV, $wrapTemplates
 						);
+						$valUsesMixedAttrContentTpl = $updatedV['usesMixedAttrContentTpl'];
 						$expandedV = $updatedV['preNLBuf'];
 						$postNLToks = $updatedV['postNLBuf'];
 						$metaTokens = $updatedV['metaTokens'];
