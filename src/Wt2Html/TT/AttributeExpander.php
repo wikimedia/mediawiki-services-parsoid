@@ -59,36 +59,11 @@ class AttributeExpander extends UniversalTokenHandler {
 		if ( $nlTkOkay ) {
 			return -1;
 		}
-
-		// Check if we have a newline token in the attribute key/value token stream.
-		// However, newlines are acceptable inside a <*include*>..</*include*> directive
-		// since they are stripped out.
-		//
-		// let includeRE = !atTopLevel ?
-		//     /(?:^|\s)mw:Includes\/NoInclude(\/.*)?(?:\s|$)/ :
-		//     /(?:^|\s)mw:Includes\/(?:Only)?Include(?:Only)?(\/.*)?(?:\s|$)/;
-		//
-		// SSS FIXME: We cannot support this usage for <*include*> directives currently
-		// since they don't go through template encapsulation and don't have a data-mw
-		// format with "wt" and "transclusion" parts that we can use to just track bits
-		// of wikitext that don't have a DOM representation.
-		//
-		// So, for now, we just suppress all newlines contained within these directives.
-		$includeRE = '#(?:^|\s)mw:Includes/(?:No|Only)?Include(?:Only)?(/.*)?(?:\s|$)#D';
-		$inInclude = false;
 		foreach ( $tokens as $i => $t ) {
-			if ( $t instanceof SelfclosingTagTk ) {
-				$type = $t->getAttributeV( 'typeof' );
-				$typeMatch = [];
-				if ( $type && preg_match( $includeRE, $type, $typeMatch, PREG_UNMATCHED_AS_NULL ) ) {
-					$inInclude = !str_ends_with( $typeMatch[1] ?? '', '/End' );
-				}
-			} elseif ( !$inInclude && $t instanceof NlTk ) {
-				// newline token outside <*include*>
+			if ( $t instanceof NlTk ) {
 				return $i;
 			}
 		}
-
 		return -1;
 	}
 
