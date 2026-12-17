@@ -20,11 +20,11 @@ class ProcessTreeBuilderFixupsTest extends TestCase {
 	 * @dataProvider provideFixups
 	 */
 	public function testRun( string $html, string $expected ) {
-		$addRedLinks = new ProcessTreeBuilderFixups();
+		$processTreeBuilderFixups = new ProcessTreeBuilderFixups();
 		$env = new MockEnv( [] );
 		$doc = ContentUtils::createAndLoadDocument( $html, siteConfig: $env->getSiteConfig() );
 		$body = DOMCompat::getBody( $doc );
-		$addRedLinks->run( $env, $body, [], true );
+		$processTreeBuilderFixups->run( $env, $body, [], true );
 		$actual = ContentUtils::ppToXML( $body, [ 'innerXML' => true ] );
 		$this->assertEquals( $expected, $actual );
 	}
