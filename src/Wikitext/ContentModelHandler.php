@@ -203,6 +203,10 @@ class ContentModelHandler extends IContentModelHandler {
 				"toplevelDoc should not be a single-document page bundle"
 			);
 			$env->setupTopLevelDoc( $doc );
+			// FIXME: We probably need a selective-update-specific DOM canonicalization
+			// method. For now, the only useful canonicalization is the stripping of
+			// <section> wrappers since most DOM passes don't expect section tags to be
+			// present. Keep it simple for now and strip them out. They will be added back.
 			$this->canonicalizeDOM( $env, $env->getTopLevelDoc(), true );
 			$selectiveUpdateData->revDOM = $doc;
 			$doc = $pipelineFactory->selectiveDOMUpdate( $selectiveUpdateData );

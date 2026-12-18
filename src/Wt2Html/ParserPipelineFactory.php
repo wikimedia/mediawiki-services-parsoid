@@ -289,6 +289,9 @@ class ParserPipelineFactory {
 		'markDiscardableDP'
 	];
 
+	// Some of the FULL_PARSE_GLOBAL_DOM_TRANSFORMS passes run only on the
+	// updated fragment. Some others (those that need DOM global state) run
+	// in SELECTIVE_UPDATE_GLOBAL_DOM_TRANSFORMS.
 	public const SELECTIVE_UPDATE_FRAGMENT_GLOBAL_DOM_TRANSFORMS = [
 		'extpp', // FIXME: this should be a different processor
 		// Even though displayspace *could* be run in the nested pipeline,
@@ -313,8 +316,10 @@ class ParserPipelineFactory {
 		'dedupe-heading-ids',
 		'sections',
 		'markDiscardableDP',
-		// FIXME: This will probably need some special-case code to first
-		// strip old metadata before adding fresh metadata.
+		// Most of this has now been moved to core.
+		// FIXME: The only useful thing this does is add profiling data
+		// which we don't run in production. So, we could disable this
+		// altogether in selective update mode.
 		'addmetadata'
 	];
 
