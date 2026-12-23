@@ -340,11 +340,14 @@ class ParsoidTest extends \PHPUnit\Framework\TestCase {
 
 		$pageContent = new MockPageContent( [ 'main' => $wt ] );
 		$pageConfig = new MockPageConfig( $siteConfig, $opts, $pageContent );
+		$start = hrtime( true );
 		$parsoid->wikitext2html( $pageConfig );
+		$elapsed = ( hrtime( true ) - $start ) / 1e9;
 
 		$metrics = $siteConfig->getMockMetrics();
 		$this->assertInstanceOf( MockMetrics::class, $metrics );
 		$log = $metrics->log;
+		$this->assertTimingInSeconds( 'wt2html_parse_seconds', 30, $elapsed, $log );
 		$this->assertSame(
 			[ 'histogram', 'wt2html_size_input_bytes', 17.0,
 				[ 0.0, 5000.0, 10000.0 ],
@@ -368,7 +371,9 @@ class ParsoidTest extends \PHPUnit\Framework\TestCase {
 		$pageContent = new MockPageContent( [ 'main' => '' ] );
 		$pageConfig = new MockPageConfig( $siteConfig, $opts, $pageContent );
 
+		$start = hrtime( true );
 		$wt = $parsoid->html2wikitext( $pageConfig, $html );
+		$elapsed = ( hrtime( true ) - $start ) / 1e9;
 		$this->assertEquals( 'hiho', $wt );
 
 		$metrics = $siteConfig->getMockMetrics();
@@ -383,6 +388,18 @@ class ParsoidTest extends \PHPUnit\Framework\TestCase {
 			],
 			array_column( $log, 1 )
 		);
+		$this->assertTimingInSeconds( 'html2wt_total_seconds', 1, $elapsed, $log );
+	}
+
+	private function assertTimingInSeconds(
+		string $name, float $maxBucket, float $elapsedSeconds, array $log
+	): void {
+		$entries = array_values( array_filter( $log, static fn ( $elem ) => $elem[1] === $name ) );
+		$this->assertCount( 1, $entries );
+		[ , , $value, $buckets ] = $entries[0];
+		$this->assertGreaterThan( 0, $value );
+		$this->assertLessThan( $elapsedSeconds, $value );
+		$this->assertEquals( $maxBucket, max( $buckets ) );
 	}
 
 	/**

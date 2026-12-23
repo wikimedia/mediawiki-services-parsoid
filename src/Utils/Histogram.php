@@ -28,10 +28,10 @@ class Histogram {
 				// is no need to mix metrics between the two use cases.
 				// The 5x scale between the two is based on stats from end 2026.
 				"buckets" => [
-					"pageWithOldid" => [ 200, 500, 1000, 2000, 5000, 10000, 30000 ],
-					"wt" => [ 40, 100, 200, 400, 1000, 2000, 6000 ],
+					"pageWithOldid" => [ 0.2, 0.5, 1, 2, 5, 10, 30 ],
+					"wt" => [ 0.04, 0.1, 0.2, 0.4, 1, 2, 6 ],
 					// TODO: add a "selectiveUpdate" option as well
-					// "selectiveUpdate" => [ 100, 250, 500, 1000, 2000, 5000, 10000 ]
+					// "selectiveUpdate" => [ 0.1, 0.25, 0.5, 1, 2, 5, 10 ]
 				]
 			],
 			'wt2html_size_input_bytes' => [
@@ -50,9 +50,9 @@ class Histogram {
 				// selser reqs, and request sizes are also very different.
 				"buckets" => [
 					// For small HTML snippets (ex: in-VE edits, DiscussionTools )
-					"noselser" => [ 10, 20, 50, 100, 200, 500, 1000 ],
+					"noselser" => [ 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1 ],
 					// Regular edits (5x the above)
-					"selser" => [ 50, 100, 250, 500, 1000, 2500, 5000 ]
+					"selser" => [ 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5 ]
 				]
 			],
 			// FIXME: this is actually chars, not bytes!
